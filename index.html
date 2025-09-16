@@ -1,0 +1,638 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MAXIFRAPPE</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.rawgit.com/davidshimjs/qrcodejs/gh-pages/qrcode.min.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap');
+        
+        :root {
+            --primary: #1e40af; /* Azul de la marca */
+            --secondary: #fde047; /* Amarillo limón de la marca */
+            --dark-primary: #1e3a8a;
+            --dark-secondary: #eab308;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background-color: #f0f4f8;
+            background: linear-gradient(135deg, #dbeafe 0%, #93c5fd 100%);
+        }
+        .container {
+            max-width: 480px;
+            margin: auto;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            padding: 1rem;
+        }
+        .card {
+            background-color: white;
+            border-radius: 2rem;
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+            padding: 2.5rem;
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+            animation: fadeIn 0.5s ease-out;
+        }
+        .btn-primary {
+            background-color: var(--primary);
+            color: white;
+            font-weight: 600;
+            padding: 1rem 2rem;
+            border-radius: 9999px;
+            box-shadow: 0 4px 10px rgba(30, 64, 175, 0.4);
+            transition: all 0.3s ease;
+            transform: translateY(0);
+        }
+        .btn-primary:hover {
+            background-color: var(--dark-primary);
+            box-shadow: 0 6px 15px rgba(30, 64, 175, 0.6);
+            transform: translateY(-2px);
+        }
+        .btn-secondary {
+            background-color: var(--secondary);
+            color: #1a202c;
+            font-weight: 600;
+            padding: 1rem 2rem;
+            border-radius: 9999px;
+            box-shadow: 0 4px 10px rgba(253, 224, 71, 0.4);
+            transition: all 0.3s ease;
+            transform: translateY(0);
+        }
+        .btn-secondary:hover {
+            background-color: var(--dark-secondary);
+            box-shadow: 0 6px 15px rgba(234, 179, 8, 0.6);
+            transform: translateY(-2px);
+        }
+        .stamp-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 2rem;
+            place-items: center;
+        }
+        .stamp-circle {
+            width: 80px;
+            height: 80px;
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            transition: all 0.5s ease;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+        .stamp-content {
+            color: #000;
+            font-weight: 700;
+            font-size: 1.5rem;
+            line-height: 1;
+        }
+        .stamp-locked {
+            background-color: #e5e7eb;
+            box-shadow: inset 0 2px 4px rgba(0,0,0,0.1);
+        }
+        .stamp-unlocked {
+            background: linear-gradient(135deg, #1e40af 0%, #2563eb 100%);
+            box-shadow: 0 5px 15px rgba(30, 64, 175, 0.6);
+            animation: stampPulse 1.5s infinite;
+        }
+        .stamp-reward {
+            background: linear-gradient(135deg, #fde047 0%, #facc15 100%);
+            box-shadow: 0 5px 15px rgba(253, 224, 71, 0.6);
+        }
+        .stamp-reward-text {
+            font-size: 1rem;
+            font-weight: 700;
+            line-height: 1.2;
+            text-align: center;
+            color: #1a202c;
+        }
+        .credit-card {
+            background: linear-gradient(135deg, #2563eb 0%, #1e3a8a 100%);
+            color: white;
+            padding: 2.5rem;
+            border-radius: 1.5rem;
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.3), 0 10px 10px -5px rgba(0, 0, 0, 0.1);
+            position: relative;
+            overflow: hidden;
+        }
+        .credit-card::before {
+            content: '';
+            position: absolute;
+            top: -20px;
+            left: -20px;
+            width: 150px;
+            height: 150px;
+            background: rgba(255, 255, 255, 0.05);
+            transform: rotate(45deg);
+        }
+        .chip {
+            width: 50px;
+            height: 35px;
+            background: linear-gradient(135deg, #e5e7eb 0%, #9ca3af 100%);
+            border-radius: 0.5rem;
+            box-shadow: inset 0 2px 4px rgba(0,0,0,0.1);
+        }
+        .ci-number {
+            font-family: 'Courier New', Courier, monospace;
+            font-size: 1.25rem;
+            letter-spacing: 2px;
+            font-weight: 600;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        @keyframes stampPulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+        }
+    </style>
+</head>
+<body class="bg-gray-100 flex items-center justify-center min-h-screen p-4">
+
+    <!-- Main Container -->
+    <div id="app" class="container">
+
+        <!-- Welcome Page -->
+        <div id="welcome-page" class="card text-center">
+            <h1 class="text-4xl font-extrabold text-gray-800 mb-2">MAXIFRAPPE</h1>
+            <p class="text-lg text-gray-600 mb-4">¡Cada visita te acerca a una recompensa!</p>
+            <div class="flex flex-col gap-4">
+                <button id="cta-client-register" class="btn-primary flex items-center justify-center">
+                    <i class="fa-solid fa-user-plus mr-2"></i>
+                    <span>REGISTRO DE CLIENTE</span>
+                </button>
+                <button id="cta-client-login" class="btn-primary flex items-center justify-center">
+                    <i class="fa-solid fa-id-card mr-2"></i>
+                    <span>MI TARJETA</span>
+                </button>
+                <div class="flex gap-4 justify-center mt-2">
+                    <button id="cta-cashier-login" class="btn-secondary text-sm flex items-center justify-center">
+                        <i class="fa-solid fa-cash-register mr-1"></i>
+                        <span>Cajero</span>
+                    </button>
+                    <button id="cta-admin-login" class="btn-secondary text-sm flex items-center justify-center">
+                        <i class="fa-solid fa-user-lock mr-1"></i>
+                        <span>Admin</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Client Registration Page -->
+        <div id="client-register-page" class="card hidden">
+            <h2 class="text-2xl font-bold text-gray-800 text-center mb-4">REGISTRO DE CLIENTE</h2>
+            <input type="text" id="client-name-reg" placeholder="Nombre" class="w-full px-4 py-3 rounded-xl border-2 border-gray-300 focus:outline-none focus:border-primary transition-colors">
+            <input type="text" id="client-apellido-reg" placeholder="Apellido" class="w-full px-4 py-3 rounded-xl border-2 border-gray-300 focus:outline-none focus:border-primary transition-colors">
+            <input type="text" id="client-ci-reg" placeholder="C.I." class="w-full px-4 py-3 rounded-xl border-2 border-gray-300 focus:outline-none focus:border-primary transition-colors">
+            <input type="tel" id="client-phone-reg" placeholder="Teléfono" class="w-full px-4 py-3 rounded-xl border-2 border-gray-300 focus:outline-none focus:border-primary transition-colors">
+            <input type="password" id="client-password-reg" placeholder="Crear clave" class="w-full px-4 py-3 rounded-xl border-2 border-gray-300 focus:outline-none focus:border-primary transition-colors">
+            <button id="client-register-btn" class="btn-primary mt-2">Crear Cuenta</button>
+            <p id="client-register-msg" class="text-center text-sm mt-2"></p>
+            <a href="#" id="client-register-back" class="text-sm text-gray-500 text-center mt-4 hover:text-gray-700 transition-colors">Volver</a>
+        </div>
+        
+        <!-- Client Login Page -->
+        <div id="client-login-page" class="card hidden">
+            <h2 class="text-2xl font-bold text-gray-800 text-center mb-4">Ingreso de Cliente</h2>
+            <input type="text" id="client-ci-login" placeholder="C.I." class="w-full px-4 py-3 rounded-xl border-2 border-gray-300 focus:outline-none focus:border-primary transition-colors">
+            <input type="password" id="client-password-login" placeholder="Clave" class="w-full px-4 py-3 rounded-xl border-2 border-gray-300 focus:outline-none focus:border-primary transition-colors">
+            <button id="client-login-btn" class="btn-primary mt-2">Acceder</button>
+            <p id="client-login-msg" class="text-center text-sm mt-2"></p>
+            <a href="#" id="client-login-back" class="text-sm text-gray-500 text-center mt-4 hover:text-gray-700 transition-colors">Volver</a>
+        </div>
+
+        <!-- Client Dashboard Page -->
+        <div id="client-dashboard-page" class="card hidden">
+            <!-- Centered client name and right-aligned logout button -->
+            <div class="relative mb-4">
+                <h2 id="client-name-display" class="text-2xl font-bold text-gray-800 text-center"></h2>
+                <button id="client-logout-btn" class="absolute top-0 right-0 text-sm text-gray-500 hover:text-red-600 transition-colors">Cerrar Sesión</button>
+            </div>
+            
+            <!-- Virtual Card (Credit Card Style) -->
+            <div class="credit-card">
+                <div class="flex justify-between items-start mb-6">
+                    <div>
+                        <h3 class="text-xl font-bold">Tarjeta de Fidelización</h3>
+                        <p class="text-sm text-gray-300">MAXIFRAPPE</p>
+                    </div>
+                    <!-- Chip icon (SVG) -->
+                    <svg class="chip" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <rect x="3" y="6" width="18" height="12" rx="2" fill="none" stroke="#6b7280" stroke-width="2"/>
+                        <circle cx="12" cy="12" r="2" fill="#6b7280"/>
+                    </svg>
+                </div>
+                <div class="mb-4">
+                    <p id="card-ci" class="ci-number"></p>
+                </div>
+                <p id="client-card-name" class="font-semibold text-lg"></p>
+
+                <!-- QR Code inside the card -->
+                <div class="flex flex-col items-center mt-8">
+                    <div id="qrcode" class="p-2 bg-white rounded-lg inline-block shadow-md"></div>
+                    <p class="text-sm mt-2 text-gray-200 text-center">¡Muestra este código al cajero!</p>
+                </div>
+            </div>
+
+            <div class="text-center">
+                <p id="client-welcome-msg" class="text-md font-semibold text-gray-800 mb-4"></p>
+            </div>
+            
+            <div id="stamp-card" class="stamp-grid">
+                <!-- Circles will be rendered by JS -->
+            </div>
+            
+            <!-- Visit History -->
+            <div class="p-4 rounded-xl border border-gray-200 bg-gray-50">
+                <h3 class="text-lg font-semibold text-gray-800 mb-2">Historial de Visitas</h3>
+                <ul id="visit-history" class="text-sm text-gray-600 space-y-1">
+                    <!-- History will be rendered by JS -->
+                </ul>
+            </div>
+        </div>
+
+        <!-- Cashier Login Page -->
+        <div id="cashier-login-page" class="card hidden">
+            <h2 class="text-2xl font-bold text-gray-800 text-center mb-4">Ingreso de Cajero</h2>
+            <input type="password" id="cashier-password-login" placeholder="Clave del Cajero" class="w-full px-4 py-3 rounded-xl border-2 border-gray-300 focus:outline-none focus:border-secondary transition-colors">
+            <button id="cashier-login-btn" class="btn-secondary mt-2">Acceder</button>
+            <p id="cashier-login-msg" class="text-center text-sm mt-2"></p>
+            <a href="#" id="cashier-login-back" class="text-sm text-gray-500 text-center mt-4 hover:text-gray-700 transition-colors">Volver</a>
+        </div>
+
+        <!-- Cashier Dashboard Page -->
+        <div id="cashier-dashboard-page" class="card hidden">
+            <div class="flex items-center justify-between mb-4">
+                <h2 class="text-xl font-bold text-gray-800">Portal del Cajero</h2>
+                <button id="cashier-logout-btn" class="text-sm text-gray-500 hover:text-red-600 transition-colors">Cerrar Sesión</button>
+            </div>
+            <div class="p-4 rounded-xl border border-gray-300 bg-gray-50 mb-4">
+                <h3 class="text-lg font-semibold text-gray-800 mb-2">Añadir Sello</h3>
+                <input type="text" id="scan-ci" placeholder="Escanear C.I. del cliente" class="w-full px-3 py-2 rounded-lg border-2 border-gray-300 focus:outline-none focus:border-secondary mb-2">
+                <button id="stamp-btn" class="btn-secondary w-full">Otorgar Sello</button>
+                <p id="stamp-msg" class="text-center text-sm mt-2"></p>
+            </div>
+            <div class="p-4 rounded-xl border border-gray-200 bg-gray-50">
+                <h3 class="text-lg font-semibold text-gray-800 mb-2">Historial Reciente</h3>
+                <ul id="cashier-history-list" class="text-sm text-gray-600 space-y-1">
+                    <!-- Recent stamps will be rendered here -->
+                </ul>
+            </div>
+        </div>
+
+        <!-- Admin Login Page -->
+        <div id="admin-login-page" class="card hidden">
+            <h2 class="text-2xl font-bold text-gray-800 text-center mb-4">Ingreso de Admin</h2>
+            <input type="password" id="admin-password-login" placeholder="Clave de Admin" class="w-full px-4 py-3 rounded-xl border-2 border-gray-300 focus:outline-none focus:border-primary transition-colors">
+            <button id="admin-login-btn" class="btn-primary mt-2">Acceder</button>
+            <p id="admin-login-msg" class="text-center text-sm mt-2"></p>
+            <a href="#" id="admin-login-back" class="text-sm text-gray-500 text-center mt-4 hover:text-gray-700 transition-colors">Volver</a>
+        </div>
+
+        <!-- Admin Dashboard Page -->
+        <div id="admin-dashboard-page" class="card hidden">
+            <div class="flex items-center justify-between mb-4">
+                <h2 class="text-xl font-bold text-gray-800">Panel de Admin</h2>
+                <button id="admin-logout-btn" class="text-sm text-gray-500 hover:text-red-600 transition-colors">Cerrar Sesión</button>
+            </div>
+
+            <!-- Tabs -->
+            <div class="flex border-b border-gray-200 mb-4">
+                <button class="tab-btn py-2 px-4 text-sm font-semibold text-gray-600 border-b-2 border-transparent hover:border-primary" data-tab="clients">Clientes</button>
+                <button class="tab-btn py-2 px-4 text-sm font-semibold text-gray-600 border-b-2 border-transparent hover:border-primary" data-tab="config">Config</button>
+            </div>
+
+            <!-- Clients Tab Content -->
+            <div id="clients-tab" class="tab-content pt-4">
+                <h3 class="text-lg font-semibold mb-2">Gestión de Clientes</h3>
+                <div class="space-y-4" id="clients-list">
+                    <!-- Client list will be rendered here -->
+                </div>
+            </div>
+
+            <!-- Config Tab Content -->
+            <div id="config-tab" class="tab-content pt-4 hidden">
+                <h3 class="text-lg font-semibold mb-2">Configuración</h3>
+                <div class="p-4 rounded-xl border border-gray-300 bg-gray-50 mb-4">
+                    <h4 class="font-semibold mb-2">Clave del Cajero</h4>
+                    <input type="password" id="cashier-password-input" placeholder="Nueva clave" class="w-full px-3 py-2 rounded-lg border-2 border-gray-300 focus:outline-none focus:border-primary mb-2">
+                    <button id="change-cashier-password-btn" class="btn-primary w-full">Actualizar Clave</button>
+                    <p id="cashier-password-msg" class="text-center text-sm mt-2"></p>
+                </div>
+                <div class="p-4 rounded-xl border border-gray-300 bg-gray-50">
+                    <h4 class="font-semibold mb-2">Clave del Admin</h4>
+                    <input type="password" id="admin-password-input" placeholder="Nueva clave" class="w-full px-3 py-2 rounded-lg border-2 border-gray-300 focus:outline-none focus:border-primary mb-2">
+                    <button id="change-admin-password-btn" class="btn-primary w-full">Actualizar Clave</button>
+                    <p id="admin-password-msg" class="text-center text-sm mt-2"></p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Data and State Management (simulated database)
+        let DB = {
+            clients: JSON.parse(localStorage.getItem('clients')) || [],
+            admin: { password: localStorage.getItem('adminPassword') || 'admin' },
+            cashier: { password: localStorage.getItem('cashierPassword') || 'cajero' },
+            visitHistory: JSON.parse(localStorage.getItem('visitHistory')) || []
+        };
+        
+        function saveDB() {
+            localStorage.setItem('clients', JSON.stringify(DB.clients));
+            localStorage.setItem('adminPassword', DB.admin.password);
+            localStorage.setItem('cashierPassword', DB.cashier.password);
+            localStorage.setItem('visitHistory', JSON.stringify(DB.visitHistory));
+        }
+
+        // DOM Elements
+        const pages = ['welcome-page', 'client-register-page', 'client-login-page', 'client-dashboard-page', 'cashier-login-page', 'cashier-dashboard-page', 'admin-login-page', 'admin-dashboard-page'];
+        const elements = {};
+        pages.forEach(id => elements[id] = document.getElementById(id));
+        document.querySelectorAll('input').forEach(input => input.addEventListener('input', () => {
+            document.querySelectorAll('p[id$="-msg"]').forEach(msg => msg.textContent = '');
+        }));
+
+        // Navigation
+        function navigate(pageId) {
+            pages.forEach(id => elements[id].classList.add('hidden'));
+            elements[pageId].classList.remove('hidden');
+        }
+
+        // Client & Cashier/Admin Login
+        document.getElementById('cta-client-login').addEventListener('click', () => navigate('client-login-page'));
+        document.getElementById('cta-client-register').addEventListener('click', () => navigate('client-register-page'));
+        document.getElementById('cta-cashier-login').addEventListener('click', () => navigate('cashier-login-page'));
+        document.getElementById('cta-admin-login').addEventListener('click', () => navigate('admin-login-page'));
+
+        document.querySelectorAll('[id$="-back"]').forEach(btn => btn.addEventListener('click', (e) => {
+            e.preventDefault();
+            navigate('welcome-page');
+        }));
+
+        // Client Registration
+        document.getElementById('client-register-btn').addEventListener('click', () => {
+            const name = document.getElementById('client-name-reg').value;
+            const apellido = document.getElementById('client-apellido-reg').value;
+            const ci = document.getElementById('client-ci-reg').value;
+            const phone = document.getElementById('client-phone-reg').value;
+            const password = document.getElementById('client-password-reg').value;
+            const msgEl = document.getElementById('client-register-msg');
+
+            if (!name || !apellido || !ci || !phone || !password) {
+                msgEl.textContent = 'Por favor, completa todos los campos.';
+                msgEl.className = 'text-center text-red-500 text-sm mt-2';
+                return;
+            }
+            if (DB.clients.find(c => c.ci === ci)) {
+                msgEl.textContent = 'C.I. ya registrada.';
+                msgEl.className = 'text-center text-red-500 text-sm mt-2';
+                return;
+            }
+
+            const newClient = { name, apellido, ci, phone, password, stamps: 0, history: [] };
+            DB.clients.push(newClient);
+            saveDB();
+            msgEl.textContent = '¡Registro exitoso! Ya puedes iniciar sesión.';
+            msgEl.className = 'text-center text-green-600 text-sm mt-2';
+        });
+
+        // Client Login
+        document.getElementById('client-login-btn').addEventListener('click', () => {
+            const ci = document.getElementById('client-ci-login').value;
+            const password = document.getElementById('client-password-login').value;
+            const msgEl = document.getElementById('client-login-msg');
+            const client = DB.clients.find(c => c.ci === ci && c.password === password);
+
+            if (client) {
+                renderClientDashboard(client);
+                navigate('client-dashboard-page');
+            } else {
+                msgEl.textContent = 'Credenciales incorrectas.';
+                msgEl.className = 'text-center text-red-500 text-sm mt-2';
+            }
+        });
+
+        // Client Dashboard Rendering
+        function renderClientDashboard(client) {
+            document.getElementById('client-name-display').textContent = `${client.name} ${client.apellido}`;
+            document.getElementById('client-card-name').textContent = `${client.name.toUpperCase()} ${client.apellido.toUpperCase()}`;
+            
+            const formattedCI = client.ci.replace(/\s/g, '').match(/.{1,4}/g).join(' ');
+            document.getElementById('card-ci').textContent = formattedCI;
+
+            const stampsRemaining = 8 - client.stamps;
+            let motivationalMessage;
+            if (stampsRemaining > 0) {
+                motivationalMessage = `¡Te faltan ${stampsRemaining} ${stampsRemaining === 1 ? 'sello' : 'sellos'} para tu frappe de Fresa GRATIS!`;
+            } else {
+                motivationalMessage = '¡Felicidades! Ya puedes canjear tu frappe de Fresa GRATIS.';
+            }
+            document.getElementById('client-welcome-msg').textContent = motivationalMessage;
+
+            const stampCard = document.getElementById('stamp-card');
+            stampCard.innerHTML = '';
+            for (let i = 0; i < 9; i++) {
+                const isStamped = i < client.stamps;
+                const isReward = i === 8;
+                const stampContainer = document.createElement('div');
+                const stampContent = document.createElement('span');
+
+                if (isReward) {
+                    stampContainer.className = `stamp-circle relative ${client.stamps >= 8 ? 'stamp-reward' : 'stamp-locked'}`;
+                    stampContent.className = 'stamp-content';
+                    stampContent.innerHTML = `${client.stamps >= 8 ? '<i class="fa-solid fa-trophy"></i><br><span class="stamp-reward-text">GRATIS</span>' : '<span class="stamp-reward-text">GRATIS</span>'}`;
+                } else {
+                    stampContainer.className = `stamp-circle relative ${isStamped ? 'stamp-unlocked' : 'stamp-locked'}`;
+                    stampContent.className = 'stamp-content';
+                    stampContent.textContent = i + 1;
+                }
+                stampContainer.appendChild(stampContent);
+                stampCard.appendChild(stampContainer);
+            }
+            
+            const qrcodeContainer = document.getElementById('qrcode');
+            qrcodeContainer.innerHTML = '';
+            new QRCode(qrcodeContainer, {
+                text: client.ci,
+                width: 128,
+                height: 128,
+                colorDark : "#333333",
+                colorLight : "#ffffff",
+                correctLevel : QRCode.CorrectLevel.H
+            });
+
+            const historyList = document.getElementById('visit-history');
+            historyList.innerHTML = '';
+            if (client.history.length > 0) {
+                client.history.forEach(visit => {
+                    const li = document.createElement('li');
+                    li.textContent = `Sello obtenido el: ${new Date(visit.date).toLocaleDateString()} a las ${new Date(visit.date).toLocaleTimeString()}`;
+                    historyList.appendChild(li);
+                });
+            } else {
+                historyList.textContent = 'Aún no tienes sellos. ¡Visítanos para comenzar!';
+            }
+
+            document.getElementById('client-logout-btn').addEventListener('click', () => navigate('welcome-page'));
+        }
+
+        // Cashier Logic
+        document.getElementById('cashier-login-btn').addEventListener('click', () => {
+            const password = document.getElementById('cashier-password-login').value;
+            const msgEl = document.getElementById('cashier-login-msg');
+            if (password === DB.cashier.password) {
+                navigate('cashier-dashboard-page');
+                renderCashierDashboard();
+            } else {
+                msgEl.textContent = 'Clave incorrecta.';
+                msgEl.className = 'text-center text-red-500 text-sm mt-2';
+            }
+        });
+
+        document.getElementById('stamp-btn').addEventListener('click', () => {
+            const ci = document.getElementById('scan-ci').value;
+            const msgEl = document.getElementById('stamp-msg');
+            const client = DB.clients.find(c => c.ci === ci);
+
+            if (client) {
+                if (client.stamps >= 8) {
+                    msgEl.textContent = 'El cliente ya ha completado su tarjeta. ¡Ya puede canjear su premio!';
+                    msgEl.className = 'text-center text-yellow-600 text-sm mt-2';
+                    return;
+                }
+                
+                client.stamps++;
+                const newVisit = { clientName: client.name, date: new Date().toISOString() };
+                client.history.push(newVisit);
+                DB.visitHistory.push(newVisit);
+                saveDB();
+                msgEl.textContent = `¡Sello aplicado a ${client.name}! Sellos actuales: ${client.stamps}/8`;
+                msgEl.className = 'text-center text-green-600 text-sm mt-2';
+                document.getElementById('scan-ci').value = '';
+                renderCashierDashboard();
+            } else {
+                msgEl.textContent = 'Cliente no encontrado.';
+                msgEl.className = 'text-center text-red-500 text-sm mt-2';
+            }
+        });
+        
+        function renderCashierDashboard() {
+            const historyList = document.getElementById('cashier-history-list');
+            historyList.innerHTML = '';
+            DB.visitHistory.slice(-5).reverse().forEach(visit => {
+                const li = document.createElement('li');
+                li.textContent = `${visit.clientName} - ${new Date(visit.date).toLocaleDateString()}`;
+                historyList.appendChild(li);
+            });
+        }
+        document.getElementById('cashier-logout-btn').addEventListener('click', () => navigate('welcome-page'));
+
+        // Admin Logic
+        document.getElementById('admin-login-btn').addEventListener('click', () => {
+            const password = document.getElementById('admin-password-login').value;
+            const msgEl = document.getElementById('admin-login-msg');
+            if (password === DB.admin.password) {
+                navigate('admin-dashboard-page');
+                renderAdminDashboard();
+                document.querySelector('[data-tab="clients"]').click();
+            } else {
+                msgEl.textContent = 'Clave incorrecta.';
+                msgEl.className = 'text-center text-red-500 text-sm mt-2';
+            }
+        });
+
+        function renderAdminDashboard() {
+            const clientsList = document.getElementById('clients-list');
+            clientsList.innerHTML = '';
+            DB.clients.forEach(client => {
+                const clientDiv = document.createElement('div');
+                clientDiv.className = 'p-4 rounded-xl border border-gray-200 bg-white shadow-sm';
+                clientDiv.innerHTML = `
+                    <div class="flex justify-between items-center">
+                        <p class="font-semibold text-gray-800">${client.name} ${client.apellido}</p>
+                        <div class="flex gap-2">
+                            <!-- Placeholder for edit button -->
+                            <button data-ci="${client.ci}" class="text-sm text-red-500 hover:text-red-700 delete-client-btn transition-colors"><i class="fa-solid fa-trash-can"></i></button>
+                        </div>
+                    </div>
+                    <p class="text-xs text-gray-500 mt-1">C.I.: ${client.ci} | Teléfono: ${client.phone} | Sellos: ${client.stamps}</p>
+                `;
+                clientsList.appendChild(clientDiv);
+            });
+
+            // Add event listeners for delete buttons
+            clientsList.querySelectorAll('.delete-client-btn').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    const ciToDelete = e.currentTarget.getAttribute('data-ci');
+                    DB.clients = DB.clients.filter(c => c.ci !== ciToDelete);
+                    saveDB();
+                    renderAdminDashboard();
+                });
+            });
+        }
+        
+        document.getElementById('admin-logout-btn').addEventListener('click', () => navigate('welcome-page'));
+        
+        // Tab functionality for Admin Dashboard
+        document.querySelectorAll('.tab-btn').forEach(button => {
+            button.addEventListener('click', (e) => {
+                document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('border-primary'));
+                document.querySelectorAll('.tab-content').forEach(content => content.classList.add('hidden'));
+
+                e.currentTarget.classList.add('border-primary');
+                const tabId = e.currentTarget.getAttribute('data-tab');
+                document.getElementById(`${tabId}-tab`).classList.remove('hidden');
+            });
+        });
+
+        // ---
+        // Lógica de actualización de claves (Funcionalidad añadida)
+        // ---
+
+        document.getElementById('change-cashier-password-btn').addEventListener('click', () => {
+            const newPassword = document.getElementById('cashier-password-input').value;
+            const msgEl = document.getElementById('cashier-password-msg');
+
+            if (newPassword.trim() === '') {
+                msgEl.textContent = 'La nueva clave no puede estar vacía.';
+                msgEl.className = 'text-center text-red-500 text-sm mt-2';
+                return;
+            }
+
+            DB.cashier.password = newPassword;
+            saveDB();
+            msgEl.textContent = '¡Clave de cajero actualizada con éxito!';
+            msgEl.className = 'text-center text-green-600 text-sm mt-2';
+            document.getElementById('cashier-password-input').value = '';
+        });
+
+        document.getElementById('change-admin-password-btn').addEventListener('click', () => {
+            const newPassword = document.getElementById('admin-password-input').value;
+            const msgEl = document.getElementById('admin-password-msg');
+
+            if (newPassword.trim() === '') {
+                msgEl.textContent = 'La nueva clave no puede estar vacía.';
+                msgEl.className = 'text-center text-red-500 text-sm mt-2';
+                return;
+            }
+
+            DB.admin.password = newPassword;
+            saveDB();
+            msgEl.textContent = '¡Clave de admin actualizada con éxito!';
+            msgEl.className = 'text-center text-green-600 text-sm mt-2';
+            document.getElementById('admin-password-input').value = '';
+        });
+    </script>
+</body>
+</html>
